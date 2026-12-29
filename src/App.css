@@ -1981,3 +1981,77 @@ body {
     padding: 15px;
   }
 }
+
+/* =========================================
+   SCIENTIFIC TRAJECTORY GRAPH
+========================================= */
+
+.trajectory-panel {
+  margin-top: 20px;
+  padding: 22px;
+  overflow: hidden;
+}
+
+.trajectory-chart {
+  width: 100%;
+  height: 380px;
+  min-height: 380px;
+  margin-top: 18px;
+  position: relative;
+  display: block;
+}
+
+.trajectory-chart .recharts-wrapper {
+  max-width: 100%;
+}
+
+.trajectory-chart .recharts-surface {
+  overflow: visible;
+}
+
+.trajectory-chart .recharts-cartesian-axis-line,
+.trajectory-chart .recharts-cartesian-axis-tick-line {
+  stroke: #315541;
+}
+
+.trajectory-chart .recharts-reference-dot {
+  filter: drop-shadow(0 0 7px #f5d76e);
+}
+
+.trajectory-chart .recharts-line-curve {
+  filter: drop-shadow(0 0 7px rgba(56, 245, 138, 0.45));
+}
+
+.trajectory-summary {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(90, 160, 115, 0.2);
+}
+
+.trajectory-summary span {
+  color: #8fffc0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* RESPONSIVE GRAPH */
+
+@media (max-width: 768px) {
+  .trajectory-panel {
+    padding: 15px;
+  }
+
+  .trajectory-chart {
+    height: 280px;
+  }
+
+  .trajectory-summary {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

@@ -6,9 +6,18 @@ import {
   Play,
   Pause,
   Gauge,
+  Move3D,
+  FileSpreadsheet,
+  FileText,
 } from 'lucide-react'
 
 import ProjectileScene from './ProjectileScene'
+import TrajectoryGraph from './TrajectoryGraph'
+
+import {
+  exportExperimentCSV,
+  exportExperimentPDF,
+} from '../utils/experimentExport'
 
 function ProjectileSimulation() {
   const [velocity, setVelocity] = useState(30)
@@ -18,21 +27,55 @@ function ProjectileSimulation() {
   const [running, setRunning] = useState(false)
   const [speed, setSpeed] = useState(1)
 
+  // INITIAL VELOCITY COMPONENTS
   const radians = (angle * Math.PI) / 180
   const vx = velocity * Math.cos(radians)
   const vy = velocity * Math.sin(radians)
 
+  // TOTAL FLIGHT CHARACTERISTICS
   const flightTime = (2 * vy) / gravity
   const maxHeight = (vy * vy) / (2 * gravity)
   const range = vx * flightTime
 
+  // CURRENT SIMULATION STATE
   const currentTime = (progress / 100) * flightTime
   const currentX = vx * currentTime
+
   const currentY = Math.max(
     0,
     vy * currentTime - 0.5 * gravity * currentTime ** 2,
   )
 
+  // LIVE PHYSICS TELEMETRY
+  const currentVx = vx
+  const currentVy = vy - gravity * currentTime
+
+  const currentSpeed = Math.sqrt(
+    currentVx ** 2 + currentVy ** 2,
+  )
+
+  const currentAccelerationX = 0
+  const currentAccelerationY = -gravity
+
+  // EXPERIMENT DATA FOR EXPORT
+  const experimentData = {
+    velocity,
+    angle,
+    gravity,
+    progress,
+  }
+
+  // EXPORT CSV
+  const handleExportCSV = () => {
+    exportExperimentCSV(experimentData)
+  }
+
+  // EXPORT PDF
+  const handleExportPDF = () => {
+    exportExperimentPDF(experimentData)
+  }
+
+  // ANIMATION ENGINE
   useEffect(() => {
     if (!running) return
 
@@ -46,7 +89,9 @@ function ProjectileSimulation() {
       previousTime = timestamp
 
       setProgress((previous) => {
-        const next = previous + (delta / (flightTime * 1000)) * 100 * speed
+        const next =
+          previous +
+          (delta / (flightTime * 1000)) * 100 * speed
 
         if (next >= 100) {
           setRunning(false)
@@ -64,17 +109,23 @@ function ProjectileSimulation() {
     return () => cancelAnimationFrame(frameId)
   }, [running, flightTime, speed])
 
+  // RESET SIMULATION
   const resetSimulation = () => {
     setRunning(false)
     setProgress(0)
   }
 
-  const updateParameter = (setter: (value: number) => void, value: number) => {
+  // UPDATE MODEL PARAMETERS
+  const updateParameter = (
+    setter: (value: number) => void,
+    value: number,
+  ) => {
     setter(value)
     setRunning(false)
     setProgress(0)
   }
 
+  // PLAY / PAUSE
   const togglePlay = () => {
     if (running) {
       setRunning(false)
@@ -82,11 +133,14 @@ function ProjectileSimulation() {
     }
 
     if (progress >= 100) setProgress(0)
+
     setRunning(true)
   }
 
   return (
     <section className="projectile-lab">
+
+      {/* SIMULATOR HEADER */}
       <div className="simulator-heading">
         <div>
           <div className="eyebrow">
@@ -108,8 +162,13 @@ function ProjectileSimulation() {
       </div>
 
       <div className="projectile-layout">
+
+        {/* MAIN SIMULATION AREA */}
         <div className="simulation-main">
+
+          {/* 3D ENVIRONMENT */}
           <div className="simulation-panel">
+
             <div className="panel-heading">
               <div>
                 <Activity size={17} />
@@ -168,12 +227,19 @@ function ProjectileSimulation() {
               </div>
             </div>
 
+            {/* SIMULATION CONTROLS */}
             <div className="simulation-controls">
+
               <button
                 className="primary-button"
                 onClick={togglePlay}
               >
-                {running ? <Pause size={15} /> : <Play size={15} />}
+                {running ? (
+                  <Pause size={15} />
+                ) : (
+                  <Play size={15} />
+                )}
+
                 {running ? 'Pause' : 'Play'}
               </button>
 
@@ -205,6 +271,7 @@ function ProjectileSimulation() {
               </div>
             </div>
 
+            {/* PLAYBACK SPEED */}
             <div className="simulation-controls">
               <Gauge size={16} />
 
@@ -224,9 +291,34 @@ function ProjectileSimulation() {
                 </button>
               ))}
             </div>
+
+            {/* EXPERIMENT DATA EXPORT */}
+            <div className="simulation-controls export-controls">
+
+              <button
+                className="secondary-button"
+                onClick={handleExportCSV}
+                title="Download experiment trajectory data as CSV"
+              >
+                <FileSpreadsheet size={16} />
+                Export CSV
+              </button>
+
+              <button
+                className="primary-button"
+                onClick={handleExportPDF}
+                title="Download the scientific experiment report as PDF"
+              >
+                <FileText size={16} />
+                Download PDF Report
+              </button>
+
+            </div>
           </div>
 
+          {/* OVERALL RESULTS */}
           <div className="results-grid">
+
             <div className="result-card">
               <small>HORIZONTAL RANGE</small>
               <strong>
@@ -247,35 +339,134 @@ function ProjectileSimulation() {
                 {flightTime.toFixed(2)} <span>s</span>
               </strong>
             </div>
+
           </div>
 
+          {/* CURRENT POSITION */}
           <div className="results-grid">
+
             <div className="result-card">
               <small>CURRENT POSITION X</small>
-              <strong>{currentX.toFixed(2)} <span>m</span></strong>
+              <strong>
+                {currentX.toFixed(2)} <span>m</span>
+              </strong>
             </div>
 
             <div className="result-card">
               <small>CURRENT POSITION Y</small>
-              <strong>{currentY.toFixed(2)} <span>m</span></strong>
+              <strong>
+                {currentY.toFixed(2)} <span>m</span>
+              </strong>
             </div>
 
             <div className="result-card">
               <small>SIMULATION PROGRESS</small>
-              <strong>{progress.toFixed(0)} <span>%</span></strong>
+              <strong>
+                {progress.toFixed(0)} <span>%</span>
+              </strong>
+            </div>
+
+          </div>
+
+          {/* SCIENTIFIC TRAJECTORY GRAPH */}
+          <TrajectoryGraph
+            velocity={velocity}
+            angle={angle}
+            gravity={gravity}
+            progress={progress}
+          />
+
+          {/* LIVE SCIENTIFIC TELEMETRY */}
+          <div className="simulation-panel">
+
+            <div className="panel-heading">
+              <div>
+                <Activity size={17} />
+                <span>LIVE SCIENTIFIC TELEMETRY</span>
+              </div>
+
+              <span className="live-label">
+                REAL-TIME DATA
+              </span>
+            </div>
+
+            <div className="results-grid">
+
+              <div className="result-card">
+                <small>
+                  <Move3D size={13} /> HORIZONTAL VELOCITY
+                </small>
+
+                <strong>
+                  {currentVx.toFixed(2)} <span>m/s</span>
+                </strong>
+              </div>
+
+              <div className="result-card">
+                <small>VERTICAL VELOCITY</small>
+
+                <strong>
+                  {currentVy.toFixed(2)} <span>m/s</span>
+                </strong>
+              </div>
+
+              <div className="result-card">
+                <small>RESULTANT SPEED</small>
+
+                <strong>
+                  {currentSpeed.toFixed(2)} <span>m/s</span>
+                </strong>
+              </div>
+
+            </div>
+
+            <div className="results-grid">
+
+              <div className="result-card">
+                <small>HORIZONTAL ACCELERATION</small>
+
+                <strong>
+                  {currentAccelerationX.toFixed(2)} <span>m/s²</span>
+                </strong>
+              </div>
+
+              <div className="result-card">
+                <small>VERTICAL ACCELERATION</small>
+
+                <strong>
+                  {currentAccelerationY.toFixed(2)} <span>m/s²</span>
+                </strong>
+              </div>
+
+              <div className="result-card">
+                <small>CURRENT TIME</small>
+
+                <strong>
+                  {currentTime.toFixed(2)} <span>s</span>
+                </strong>
+              </div>
+
             </div>
           </div>
+
         </div>
 
+        {/* MODEL PARAMETERS */}
         <aside className="parameter-panel">
+
           <div className="parameter-heading">
             <h3>Model parameters</h3>
             <span>INPUTS</span>
           </div>
 
+          {/* INITIAL VELOCITY */}
           <div className="parameter-control">
+
             <div className="parameter-label">
-              <label htmlFor="velocity">Initial velocity</label>
+              <label htmlFor="velocity">
+                Initial velocity
+              </label>
+
               <strong>{velocity} m/s</strong>
             </div>
 
@@ -286,7 +477,10 @@ function ProjectileSimulation() {
               max="100"
               value={velocity}
               onChange={(event) =>
-                updateParameter(setVelocity, Number(event.target.value))
+                updateParameter(
+                  setVelocity,
+                  Number(event.target.value),
+                )
               }
             />
 
@@ -296,9 +490,14 @@ function ProjectileSimulation() {
             </div>
           </div>
 
+          {/* LAUNCH ANGLE */}
           <div className="parameter-control">
+
             <div className="parameter-label">
-              <label htmlFor="angle">Launch angle</label>
+              <label htmlFor="angle">
+                Launch angle
+              </label>
+
               <strong>{angle}°</strong>
             </div>
 
@@ -309,7 +508,10 @@ function ProjectileSimulation() {
               max="89"
               value={angle}
               onChange={(event) =>
-                updateParameter(setAngle, Number(event.target.value))
+                updateParameter(
+                  setAngle,
+                  Number(event.target.value),
+                )
               }
             />
 
@@ -319,9 +521,14 @@ function ProjectileSimulation() {
             </div>
           </div>
 
+          {/* GRAVITY */}
           <div className="parameter-control">
+
             <div className="parameter-label">
-              <label htmlFor="gravity">Gravity</label>
+              <label htmlFor="gravity">
+                Gravity
+              </label>
+
               <strong>{gravity.toFixed(2)} m/s²</strong>
             </div>
 
@@ -333,7 +540,10 @@ function ProjectileSimulation() {
               step="0.01"
               value={gravity}
               onChange={(event) =>
-                updateParameter(setGravity, Number(event.target.value))
+                updateParameter(
+                  setGravity,
+                  Number(event.target.value),
+                )
               }
             />
 
@@ -343,8 +553,12 @@ function ProjectileSimulation() {
             </div>
           </div>
 
+          {/* PHYSICS EQUATIONS */}
           <div className="equation-card">
-            <div className="eyebrow">PHYSICS MODEL</div>
+
+            <div className="eyebrow">
+              PHYSICS MODEL
+            </div>
 
             <p>Horizontal motion</p>
             <code>x = v₀ cos(θ) × t</code>
@@ -357,17 +571,28 @@ function ProjectileSimulation() {
 
             <p>Horizontal range</p>
             <code>R = v₀² sin(2θ) / g</code>
+
+            <p>Vertical velocity</p>
+            <code>vᵧ = v₀ sin(θ) − gt</code>
+
+            <p>Resultant speed</p>
+            <code>v = √(vₓ² + vᵧ²)</code>
+
           </div>
 
+          {/* MODEL ASSUMPTIONS */}
           <div className="assumption-note">
+
             <strong>MODEL ASSUMPTIONS</strong>
 
             <p>
               Ideal projectile motion. Air resistance and Earth's
               curvature are neglected. Launch and landing heights
-              are equal.
+              are equal. Gravitational acceleration is constant.
             </p>
+
           </div>
+
         </aside>
       </div>
     </section>
