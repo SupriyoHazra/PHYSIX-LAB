@@ -1,4 +1,6 @@
 
+import { useState } from 'react'
+
 interface TrajectoryGraphProps {
   velocity: number
   angle: number
@@ -6,79 +8,201 @@ interface TrajectoryGraphProps {
   progress: number
 }
 
+type GraphMode = 'trajectory' | 'position' | 'velocity' | 'acceleration'
+
+interface DataPoint {
+  time: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  ax: number
+  ay: number
+}
+
+const GRAPH_MODES: { id: GraphMode; label: string }[] = [
+  { id: 'trajectory', label: 'Trajectory' },
+  { id: 'position', label: 'Position' },
+  { id: 'velocity', label: 'Velocity' },
+  { id: 'acceleration', label: 'Acceleration' },
+]
+
 function TrajectoryGraph({
   velocity,
   angle,
   gravity,
   progress,
 }: TrajectoryGraphProps) {
+  const [mode, setMode] = useState<GraphMode>('trajectory')
+
   const radians = (angle * Math.PI) / 180
+  const vx0 = velocity * Math.cos(radians)
+  const vy0 = velocity * Math.sin(radians)
 
-  const vx = velocity * Math.cos(radians)
-  const vy = velocity * Math.sin(radians)
+  const safeGravity = Math.max(gravity, 0.000001)
+  const flightTime = Math.max((2 * vy0) / safeGravity, 0)
+  const range = vx0 * flightTime
+  const maxHeight = (vy0 * vy0) / (2 * safeGravity)
 
-  const flightTime = (2 * vy) / gravity
-  const range = vx * flightTime
-  const maxHeight = (vy * vy) / (2 * gravity)
+  const currentTime =
+    (Math.min(100, Math.max(0, progress)) / 100) * flightTime
 
-  const currentTime = (progress / 100) * flightTime
-  const currentX = vx * currentTime
+  const generatePoint = (time: number): DataPoint => ({
+    time,
+    x: vx0 * time,
+    y: Math.max(0, vy0 * time - 0.5 * safeGravity * time ** 2),
+    vx: vx0,
+    vy: vy0 - safeGravity * time,
+    ax: 0,
+    ay: -safeGravity,
+  })
 
-  const currentY = Math.max(
-    0,
-    vy * currentTime - 0.5 * gravity * currentTime ** 2,
+  const samples = Array.from({ length: 101 }, (_, index) =>
+    generatePoint((index / 100) * flightTime),
   )
 
-  // SVG GRAPH DIMENSIONS
+  const current = generatePoint(currentTime)
+
   const width = 800
   const height = 380
-
-  const left = 75
-  const right = 35
-  const top = 35
+  const left = 78
+  const right = 30
+  const top = 32
   const bottom = 65
 
   const plotWidth = width - left - right
   const plotHeight = height - top - bottom
 
-  const maxX = Math.max(range * 1.1, 1)
-  const maxY = Math.max(maxHeight * 1.2, 1)
+  let xValues: number[] = []
+  let primaryValues: number[] = []
+  let secondaryValues: number[] = []
+  let primaryLabel = ''
+  let secondaryLabel = ''
+  let xLabel = ''
+  let primaryUnit = ''
 
-  // CONVERT PHYSICS COORDINATES TO SVG COORDINATES
-  const toSvgX = (x: number) =>
-    left + (x / maxX) * plotWidth
+  if (mode === 'trajectory') {
+    xValues = samples.map((point) => point.x)
+    primaryValues = samples.map((point) => point.y)
+    xLabel = 'HORIZONTAL DISTANCE (m)'
+    primaryLabel = 'HEIGHT'
+    primaryUnit = 'm'
+  } else if (mode === 'position') {
+    xValues = samples.map((point) => point.time)
+    primaryValues = samples.map((point) => point.x)
+    secondaryValues = samples.map((point) => point.y)
+    xLabel = 'TIME (s)'
+    primaryLabel = 'HORIZONTAL POSITION'
+    secondaryLabel = 'VERTICAL POSITION'
+    primaryUnit = 'm'
+  } else if (mode === 'velocity') {
+    xValues = samples.map((point) => point.time)
+    primaryValues = samples.map((point) => point.vx)
+    secondaryValues = samples.map((point) => point.vy)
+    xLabel = 'TIME (s)'
+    primaryLabel = 'HORIZONTAL VELOCITY'
+    secondaryLabel = 'VERTICAL VELOCITY'
+    primaryUnit = 'm/s'
+  } else {
+    xValues = samples.map((point) => point.time)
+    primaryValues = samples.map((point) => point.ax)
+    secondaryValues = samples.map((point) => point.ay)
+    xLabel = 'TIME (s)'
+    primaryLabel = 'HORIZONTAL ACCELERATION'
+    secondaryLabel = 'VERTICAL ACCELERATION'
+    primaryUnit = 'm/s²'
+  }
 
-  const toSvgY = (y: number) =>
-    top + plotHeight - (y / maxY) * plotHeight
+  const allYValues = [...primaryValues, ...secondaryValues]
 
-  // GENERATE PROJECTILE TRAJECTORY
-  const points = Array.from({ length: 101 }, (_, index) => {
-    const time = (index / 100) * flightTime
+  let minY = Math.min(0, ...allYValues)
+  let maxY = Math.max(0, ...allYValues)
 
-    const x = vx * time
-    const y = Math.max(
-      0,
-      vy * time - 0.5 * gravity * time ** 2,
-    )
+  if (mode === 'trajectory') {
+    minY = 0
+  }
 
-    return `${index === 0 ? 'M' : 'L'} ${toSvgX(x)} ${toSvgY(y)}`
-  }).join(' ')
+  if (maxY === minY) {
+    maxY = minY + 1
+  }
 
-  const apexX = range / 2
-  const apexY = maxHeight
+  const yPadding = (maxY - minY) * 0.12 || 1
 
-  // GRID LINES
-  const gridLines = 5
+  minY -= mode === 'trajectory' ? 0 : yPadding
+  maxY += yPadding
+
+  const maxX = Math.max(...xValues, 0.001)
+
+  const toSvgX = (value: number) =>
+    left + (value / maxX) * plotWidth
+
+  const toSvgY = (value: number) =>
+    top + plotHeight -
+    ((value - minY) / (maxY - minY)) * plotHeight
+
+  const createPath = (values: number[]) =>
+    values
+      .map((value, index) => {
+        const x = toSvgX(xValues[index])
+        const y = toSvgY(value)
+
+        return `${index === 0 ? 'M' : 'L'} ${x} ${y}`
+      })
+      .join(' ')
+
+  const primaryPath = createPath(primaryValues)
+
+  const secondaryPath = secondaryValues.length
+    ? createPath(secondaryValues)
+    : ''
+
+  const currentX =
+    mode === 'trajectory' ? current.x : currentTime
+
+  const currentPrimary =
+    mode === 'trajectory'
+      ? current.y
+      : mode === 'position'
+        ? current.x
+        : mode === 'velocity'
+          ? current.vx
+          : current.ax
+
+  const currentSecondary =
+    mode === 'position'
+      ? current.y
+      : mode === 'velocity'
+        ? current.vy
+        : current.ay
+
+  const formatValue = (value: number) =>
+    Math.abs(value) < 0.0001 ? '0.00' : value.toFixed(2)
 
   return (
     <section className="simulation-panel trajectory-panel">
 
       <div className="panel-heading">
         <div>
-          <span>SCIENTIFIC TRAJECTORY ANALYSIS</span>
+          <span>SCIENTIFIC DATA VISUALIZATION</span>
         </div>
 
-        <span className="live-label">LIVE X-Y PLOT</span>
+        <span className="live-label">LIVE ANALYSIS</span>
+      </div>
+
+      <div className="scientific-graph-controls">
+        {GRAPH_MODES.map((graph) => (
+          <button
+            key={graph.id}
+            type="button"
+            className={`graph-mode-button ${
+              mode === graph.id ? 'active' : ''
+            }`}
+            onClick={() => setMode(graph.id)}
+            aria-pressed={mode === graph.id}
+          >
+            {graph.label}
+          </button>
+        ))}
       </div>
 
       <div className="trajectory-chart">
@@ -88,7 +212,7 @@ function TrajectoryGraph({
           width="100%"
           height="100%"
           role="img"
-          aria-label="Projectile trajectory graph showing height against horizontal distance"
+          aria-label={`${mode} scientific graph for projectile motion`}
         >
 
           <defs>
@@ -99,12 +223,12 @@ function TrajectoryGraph({
               x2="0"
               y2="1"
             >
-              <stop offset="0%" stopColor="#38f58a" stopOpacity="0.3" />
+              <stop offset="0%" stopColor="#38f58a" stopOpacity="0.25" />
               <stop offset="100%" stopColor="#38f58a" stopOpacity="0" />
             </linearGradient>
 
             <filter id="trajectory-glow">
-              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feGaussianBlur stdDeviation="3" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -112,7 +236,7 @@ function TrajectoryGraph({
             </filter>
           </defs>
 
-          {/* BACKGROUND */}
+          {/* GRAPH BACKGROUND */}
           <rect
             x={left}
             y={top}
@@ -122,10 +246,11 @@ function TrajectoryGraph({
             rx="5"
           />
 
-          {/* GRID */}
-          {Array.from({ length: gridLines + 1 }, (_, index) => {
-            const x = left + (index / gridLines) * plotWidth
-            const y = top + (index / gridLines) * plotHeight
+          {/* SCIENTIFIC GRID */}
+          {Array.from({ length: 6 }, (_, index) => {
+            const x = left + (index / 5) * plotWidth
+            const y = top + (index / 5) * plotHeight
+            const yValue = maxY - (index / 5) * (maxY - minY)
 
             return (
               <g key={index}>
@@ -154,7 +279,7 @@ function TrajectoryGraph({
                   fill="#9bb6a5"
                   fontSize="11"
                 >
-                  {(maxX * index / gridLines).toFixed(1)}
+                  {formatValue((maxX * index) / 5)}
                 </text>
 
                 <text
@@ -164,7 +289,7 @@ function TrajectoryGraph({
                   fill="#9bb6a5"
                   fontSize="11"
                 >
-                  {(maxY * (gridLines - index) / gridLines).toFixed(1)}
+                  {formatValue(yValue)}
                 </text>
               </g>
             )
@@ -197,7 +322,7 @@ function TrajectoryGraph({
             textAnchor="middle"
             fontSize="12"
           >
-            HORIZONTAL DISTANCE (m)
+            {xLabel}
           </text>
 
           <text
@@ -205,21 +330,38 @@ function TrajectoryGraph({
             y={top + plotHeight / 2}
             fill="#9bb6a5"
             textAnchor="middle"
-            fontSize="12"
+            fontSize="11"
             transform={`rotate(-90 17 ${top + plotHeight / 2})`}
           >
-            HEIGHT (m)
+            {mode === 'trajectory'
+              ? 'HEIGHT (m)'
+              : `${primaryLabel} (${primaryUnit})`}
           </text>
 
-          {/* TRAJECTORY AREA */}
-          <path
-            d={`${points} L ${toSvgX(range)} ${toSvgY(0)} L ${toSvgX(0)} ${toSvgY(0)} Z`}
-            fill="url(#trajectory-gradient)"
-          />
+          {/* ZERO REFERENCE LINE */}
+          {minY < 0 && maxY > 0 && (
+            <line
+              x1={left}
+              y1={toSvgY(0)}
+              x2={left + plotWidth}
+              y2={toSvgY(0)}
+              stroke="#668d75"
+              strokeDasharray="5 5"
+              opacity="0.7"
+            />
+          )}
 
-          {/* TRAJECTORY CURVE */}
+          {/* TRAJECTORY AREA */}
+          {mode === 'trajectory' && (
+            <path
+              d={`${primaryPath} L ${toSvgX(range)} ${toSvgY(0)} L ${toSvgX(0)} ${toSvgY(0)} Z`}
+              fill="url(#trajectory-gradient)"
+            />
+          )}
+
+          {/* PRIMARY DATA SERIES */}
           <path
-            d={points}
+            d={primaryPath}
             fill="none"
             stroke="#38f58a"
             strokeWidth="3"
@@ -228,57 +370,134 @@ function TrajectoryGraph({
             filter="url(#trajectory-glow)"
           />
 
-          {/* APEX MARKER */}
-          <circle
-            cx={toSvgX(apexX)}
-            cy={toSvgY(apexY)}
-            r="6"
-            fill="#f5d76e"
-            stroke="#ffffff"
-            strokeWidth="2"
+          {/* SECONDARY DATA SERIES */}
+          {secondaryPath && (
+            <path
+              d={secondaryPath}
+              fill="none"
+              stroke="#55baff"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+
+          {/* CURRENT POSITION GUIDE */}
+          <line
+            x1={toSvgX(currentX)}
+            y1={top}
+            x2={toSvgX(currentX)}
+            y2={top + plotHeight}
+            stroke="#d8ffe7"
+            strokeDasharray="4 5"
+            opacity="0.45"
           />
 
-          <text
-            x={toSvgX(apexX)}
-            y={toSvgY(apexY) - 16}
-            fill="#f5d76e"
-            fontSize="12"
-            textAnchor="middle"
-            fontWeight="bold"
-          >
-            APEX
-          </text>
-
-          {/* CURRENT PROJECTILE POSITION */}
+          {/* CURRENT PRIMARY MARKER */}
           <circle
             cx={toSvgX(currentX)}
-            cy={toSvgY(currentY)}
-            r="7"
+            cy={toSvgY(currentPrimary)}
+            r="6"
             fill="#ffffff"
             stroke="#38f58a"
             strokeWidth="3"
           />
 
-          {/* CURRENT POSITION GUIDE */}
-          <line
-            x1={toSvgX(currentX)}
-            y1={toSvgY(currentY)}
-            x2={toSvgX(currentX)}
-            y2={toSvgY(0)}
-            stroke="#8fffc0"
-            strokeDasharray="4 5"
-            opacity="0.6"
-          />
+          {/* CURRENT SECONDARY MARKER */}
+          {secondaryValues.length > 0 && (
+            <circle
+              cx={toSvgX(currentX)}
+              cy={toSvgY(currentSecondary)}
+              r="5"
+              fill="#ffffff"
+              stroke="#55baff"
+              strokeWidth="2.5"
+            />
+          )}
+
+          {/* APEX MARKER */}
+          {mode === 'trajectory' && (
+            <>
+              <circle
+                cx={toSvgX(range / 2)}
+                cy={toSvgY(maxHeight)}
+                r="6"
+                fill="#f5d76e"
+                stroke="#ffffff"
+                strokeWidth="2"
+              />
+
+              <text
+                x={toSvgX(range / 2)}
+                y={toSvgY(maxHeight) - 15}
+                fill="#f5d76e"
+                fontSize="12"
+                textAnchor="middle"
+                fontWeight="bold"
+              >
+                APEX
+              </text>
+            </>
+          )}
 
         </svg>
 
       </div>
 
-      {/* SCIENTIFIC SUMMARY */}
+      {/* GRAPH LEGEND */}
+      <div className="scientific-graph-legend">
+        <span>
+          <i className="legend-dot primary" />
+          {primaryLabel}
+        </span>
+
+        {secondaryLabel && (
+          <span>
+            <i className="legend-dot secondary" />
+            {secondaryLabel}
+          </span>
+        )}
+      </div>
+
+      {/* LIVE SCIENTIFIC DATA */}
       <div className="trajectory-summary">
-        <span>APEX: {maxHeight.toFixed(2)} m</span>
-        <span>RANGE: {range.toFixed(2)} m</span>
-        <span>CURRENT X: {currentX.toFixed(2)} m</span>
+
+        <span>
+          TIME: {currentTime.toFixed(2)} s
+        </span>
+
+        {mode === 'trajectory' && (
+          <>
+            <span>APEX: {maxHeight.toFixed(2)} m</span>
+            <span>RANGE: {range.toFixed(2)} m</span>
+            <span>CURRENT X: {current.x.toFixed(2)} m</span>
+          </>
+        )}
+
+        {mode === 'position' && (
+          <>
+            <span>X: {current.x.toFixed(2)} m</span>
+            <span>Y: {current.y.toFixed(2)} m</span>
+          </>
+        )}
+
+        {mode === 'velocity' && (
+          <>
+            <span>Vx: {current.vx.toFixed(2)} m/s</span>
+            <span>Vy: {current.vy.toFixed(2)} m/s</span>
+            <span>
+              SPEED: {Math.hypot(current.vx, current.vy).toFixed(2)} m/s
+            </span>
+          </>
+        )}
+
+        {mode === 'acceleration' && (
+          <>
+            <span>Ax: {current.ax.toFixed(2)} m/s²</span>
+            <span>Ay: {current.ay.toFixed(2)} m/s²</span>
+          </>
+        )}
+
       </div>
 
     </section>

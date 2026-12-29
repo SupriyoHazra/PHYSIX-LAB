@@ -9,15 +9,24 @@ import {
   Move3D,
   FileSpreadsheet,
   FileText,
+  Save,
 } from 'lucide-react'
 
 import ProjectileScene from './ProjectileScene'
 import TrajectoryGraph from './TrajectoryGraph'
+import ExperimentHistory from './ExperimentHistory'
 
 import {
   exportExperimentCSV,
   exportExperimentPDF,
 } from '../utils/experimentExport'
+
+import {
+  getSavedExperiments,
+  saveExperiment,
+  deleteExperiment,
+  type SavedExperiment,
+} from '../utils/experimentStorage'
 
 function ProjectileSimulation() {
   const [velocity, setVelocity] = useState(30)
@@ -26,6 +35,11 @@ function ProjectileSimulation() {
   const [progress, setProgress] = useState(0)
   const [running, setRunning] = useState(false)
   const [speed, setSpeed] = useState(1)
+
+  // SAVED EXPERIMENT HISTORY
+  const [savedExperiments, setSavedExperiments] = useState<SavedExperiment[]>(
+    () => getSavedExperiments(),
+  )
 
   // INITIAL VELOCITY COMPONENTS
   const radians = (angle * Math.PI) / 180
@@ -63,6 +77,65 @@ function ProjectileSimulation() {
     angle,
     gravity,
     progress,
+  }
+
+  // SAVE CURRENT EXPERIMENT
+  const handleSaveExperiment = () => {
+    const experimentName = window.prompt(
+      'Enter a name for this experiment:',
+      `Projectile Experiment ${savedExperiments.length + 1}`,
+    )
+
+    if (!experimentName || !experimentName.trim()) {
+      return
+    }
+
+    const newExperiment: SavedExperiment = {
+      id: crypto.randomUUID(),
+      name: experimentName.trim(),
+      createdAt: new Date().toISOString(),
+      velocity,
+      angle,
+      gravity,
+      progress,
+      speed,
+    }
+
+    try {
+      const updatedExperiments = saveExperiment(newExperiment)
+      setSavedExperiments(updatedExperiments)
+
+      window.alert('Experiment saved successfully!')
+    } catch (error) {
+      console.error('Unable to save experiment:', error)
+      window.alert('Unable to save experiment. Please try again.')
+    }
+  }
+
+  // LOAD SAVED EXPERIMENT
+  const handleLoadExperiment = (experiment: SavedExperiment) => {
+    setRunning(false)
+
+    setVelocity(experiment.velocity)
+    setAngle(experiment.angle)
+    setGravity(experiment.gravity)
+    setSpeed(experiment.speed)
+    setProgress(experiment.progress)
+
+    window.alert(
+      `Experiment "${experiment.name}" loaded successfully!`,
+    )
+  }
+
+  // DELETE SAVED EXPERIMENT
+  const handleDeleteExperiment = (id: string) => {
+    try {
+      const updatedExperiments = deleteExperiment(id)
+      setSavedExperiments(updatedExperiments)
+    } catch (error) {
+      console.error('Unable to delete experiment:', error)
+      window.alert('Unable to delete experiment.')
+    }
   }
 
   // EXPORT CSV
@@ -292,8 +365,17 @@ function ProjectileSimulation() {
               ))}
             </div>
 
-            {/* EXPERIMENT DATA EXPORT */}
+            {/* EXPERIMENT SAVE AND EXPORT */}
             <div className="simulation-controls export-controls">
+
+              <button
+                className="primary-button"
+                onClick={handleSaveExperiment}
+                title="Save current experiment configuration"
+              >
+                <Save size={16} />
+                Save Experiment
+              </button>
 
               <button
                 className="secondary-button"
@@ -314,7 +396,24 @@ function ProjectileSimulation() {
               </button>
 
             </div>
+
+            {/* SAVED EXPERIMENT COUNTER */}
+            <div className="simulation-controls">
+              <Activity size={16} />
+
+              <span>
+                SAVED EXPERIMENTS: {savedExperiments.length}
+              </span>
+            </div>
+
           </div>
+
+          {/* EXPERIMENT HISTORY */}
+          <ExperimentHistory
+            experiments={savedExperiments}
+            onLoad={handleLoadExperiment}
+            onDelete={handleDeleteExperiment}
+          />
 
           {/* OVERALL RESULTS */}
           <div className="results-grid">
