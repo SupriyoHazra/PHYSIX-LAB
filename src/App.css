@@ -2303,3 +2303,547 @@ body {
     font-size: 10px;
   }
 }
+/* =========================================
+   EXPERIMENT COMPARISON — RESEARCH UI
+========================================= */
+
+.experiment-comparison {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.comparison-intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.comparison-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 255, 157, 0.25);
+  border-radius: 12px;
+  background: rgba(0, 255, 157, 0.08);
+  color: #00e995;
+}
+
+.comparison-intro h3,
+.comparison-preview h3 {
+  margin: 0 0 6px;
+  color: #dfffee;
+  font-size: 14px;
+}
+
+.comparison-intro p {
+  margin: 0;
+  color: #91ad9d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.comparison-selection {
+  margin-top: 20px;
+}
+
+.comparison-selection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: #91ad9d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.comparison-selection-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.comparison-selection-heading button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.comparison-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.comparison-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid rgba(0, 255, 157, 0.13);
+  border-radius: 10px;
+  background: rgba(0, 255, 157, 0.025);
+  color: #c6f5d9;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.comparison-option:hover {
+  border-color: rgba(0, 255, 157, 0.4);
+  background: rgba(0, 255, 157, 0.07);
+}
+
+.comparison-option.selected {
+  border-color: #00e995;
+  background: rgba(0, 233, 149, 0.09);
+  box-shadow: inset 0 0 15px rgba(0, 233, 149, 0.035);
+}
+
+.comparison-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 255, 157, 0.35);
+  border-radius: 5px;
+  color: #06140d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.comparison-option.selected .comparison-checkbox {
+  border-color: #00e995;
+  background: #00e995;
+}
+
+.comparison-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.comparison-option-info strong {
+  overflow: hidden;
+  color: #dfffee;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comparison-option-info small {
+  color: #91ad9d;
+  font-size: 10px;
+}
+
+.comparison-limit {
+  margin-top: 12px;
+  color: #f0c674;
+  font-size: 11px;
+}
+
+.comparison-preview {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid rgba(0, 255, 157, 0.14);
+  border-radius: 10px;
+  background: rgba(0, 255, 157, 0.035);
+}
+
+.comparison-preview-item {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(0, 255, 157, 0.1);
+  color: #c6f5d9;
+  font-size: 11px;
+}
+
+.comparison-preview-item span:last-child {
+  color: #91ad9d;
+}
+
+@media (max-width: 600px) {
+  .comparison-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   SCIENTIFIC COMPARISON — ADVANCED UI
+========================================= */
+
+.scientific-comparison-results {
+  width: 100%;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid rgba(0, 255, 157, 0.18);
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(9, 27, 18, 0.96),
+    rgba(5, 17, 12, 0.98)
+  );
+}
+
+.comparison-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.comparison-results-heading h3 {
+  margin: 0 0 6px;
+  color: #e2fff0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.comparison-results-heading p {
+  margin: 0;
+  color: #88aa96;
+  font-size: 11px;
+}
+
+.comparison-metric-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.comparison-metric-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid rgba(0, 255, 157, 0.16);
+  border-radius: 12px;
+  background: rgba(0, 255, 157, 0.045);
+  transition: all 0.2s ease;
+}
+
+.comparison-metric-card:hover {
+  border-color: rgba(0, 255, 157, 0.45);
+  background: rgba(0, 255, 157, 0.075);
+  transform: translateY(-2px);
+}
+
+.comparison-metric-card svg {
+  color: #00e995;
+}
+
+.comparison-metric-card > span {
+  color: #91ad9d;
+  font-size: 11px;
+}
+
+.comparison-metric-card strong {
+  color: #e0fff0;
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* COMPARISON TABLE */
+
+.comparison-table-wrapper {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.comparison-table-wrapper h3 {
+  margin: 0 0 13px;
+  color: #dfffee;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.scientific-comparison-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 255, 157, 0.14);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.scientific-comparison-table th,
+.scientific-comparison-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid rgba(0, 255, 157, 0.09);
+  text-align: left;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.scientific-comparison-table th {
+  background: rgba(0, 255, 157, 0.075);
+  color: #00e995;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.scientific-comparison-table td:first-child {
+  width: 22%;
+  color: #91ad9d;
+  font-weight: 600;
+}
+
+.scientific-comparison-table td:not(:first-child) {
+  color: #dcf9e8;
+  font-variant-numeric: tabular-nums;
+}
+
+.scientific-comparison-table tbody tr:hover {
+  background: rgba(0, 255, 157, 0.035);
+}
+
+.scientific-comparison-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* RELATIVE DIFFERENCE */
+
+.comparison-percentage-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0, 255, 157, 0.13);
+}
+
+.comparison-percentage-section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 7px;
+  color: #dfffee;
+  font-size: 14px;
+}
+
+.comparison-percentage-section > h3 svg {
+  color: #00e995;
+}
+
+.comparison-percentage-section > p {
+  margin: 0 0 15px;
+  color: #88aa96;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.comparison-percentage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.comparison-percentage-item {
+  padding: 15px;
+  border: 1px solid rgba(0, 255, 157, 0.13);
+  border-radius: 10px;
+  background: rgba(0, 255, 157, 0.035);
+}
+
+.comparison-percentage-item > strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #dfffee;
+  font-size: 12px;
+}
+
+.comparison-percentage-item > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.comparison-percentage-item > div > span {
+  padding: 8px 11px;
+  border: 1px solid rgba(0, 255, 157, 0.15);
+  border-radius: 7px;
+  background: rgba(0, 255, 157, 0.055);
+  color: #a8e9c3;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 750px) {
+  .comparison-metric-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .comparison-metric-card {
+    display: grid;
+    grid-template-columns: 25px 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .comparison-metric-card strong {
+    font-size: 16px;
+  }
+
+  .comparison-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .scientific-comparison-table {
+    min-width: 480px;
+  }
+}
+
+@media (max-width: 480px) {
+  .scientific-comparison-results {
+    padding: 13px;
+  }
+
+  .comparison-results-heading {
+    align-items: flex-start;
+  }
+
+  .comparison-results-heading h3 {
+    font-size: 14px;
+  }
+
+  .comparison-percentage-item > div {
+    flex-direction: column;
+  }
+}
+
+/* =========================================
+   PHYSIX LAB — 3D TRAJECTORY OVERLAY
+========================================= */
+
+.trajectory-overlay-3d {
+  width: 100%;
+  margin-top: 26px;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 255, 157, 0.2);
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(0, 120, 70, 0.12),
+      transparent 65%
+    ),
+    linear-gradient(145deg, #07170f, #050d09);
+}
+
+.trajectory-3d-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.trajectory-3d-heading h3 {
+  margin: 0 0 6px;
+  color: #dfffee;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.trajectory-3d-heading p {
+  margin: 0;
+  color: #83a993;
+  font-size: 11px;
+}
+
+.trajectory-3d-heading > span {
+  padding: 7px 11px;
+  border: 1px solid rgba(0, 255, 157, 0.3);
+  border-radius: 20px;
+  background: rgba(0, 255, 157, 0.08);
+  color: #00e995;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.trajectory-3d-canvas {
+  width: 100%;
+  height: 440px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 255, 157, 0.13);
+  border-radius: 11px;
+  background: radial-gradient(
+    circle at center,
+    #0a2116,
+    #030a06 80%
+  );
+}
+
+.trajectory-3d-canvas canvas {
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+.trajectory-3d-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 16px;
+}
+
+.trajectory-3d-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b8d9c5;
+  font-size: 11px;
+}
+
+.trajectory-3d-legend > div > span {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.trajectory-3d-hint {
+  margin: 15px 0 0;
+  color: #668a75;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .trajectory-overlay-3d {
+    padding: 12px;
+  }
+
+  .trajectory-3d-canvas {
+    height: 320px;
+  }
+
+  .trajectory-3d-heading h3 {
+    font-size: 11px;
+  }
+}

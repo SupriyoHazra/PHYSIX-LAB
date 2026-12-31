@@ -15,6 +15,7 @@ import {
 import ProjectileScene from './ProjectileScene'
 import TrajectoryGraph from './TrajectoryGraph'
 import ExperimentHistory from './ExperimentHistory'
+import ExperimentComparison from './ExperimentComparison'
 
 import {
   exportExperimentCSV,
@@ -414,7 +415,9 @@ function ProjectileSimulation() {
             onLoad={handleLoadExperiment}
             onDelete={handleDeleteExperiment}
           />
-
+          <ExperimentComparison
+             experiments={savedExperiments}
+          />
           {/* OVERALL RESULTS */}
           <div className="results-grid">
 
