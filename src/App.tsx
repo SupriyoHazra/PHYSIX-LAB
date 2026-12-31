@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 
 import ProjectileSimulation from './components/ProjectileSimulation'
+import InclinedPlaneSimulation from './components/InclinedPlaneSimulation'
 import './App.css'
 
 const simulations = [
@@ -247,6 +248,10 @@ function App() {
           <div className="dashboard-content">
             <ProjectileSimulation />
           </div>
+        ) : activePage === 'Inclined Plane Motion' ? (
+          <div className="dashboard-content">
+            <InclinedPlaneSimulation />
+          </div>
         ) : (
           <div className="dashboard-content">
             <section className="welcome-section">
@@ -369,9 +374,7 @@ function App() {
                     <button
                       className="simulation-card"
                       key={simulation.title}
-                      onClick={() =>
-                        openPage(simulation.title)
-                      }
+                      onClick={() => openPage(simulation.title)}
                     >
                       <div
                         className={`simulation-icon ${simulation.color}`}
@@ -412,7 +415,7 @@ function App() {
               <div className="featured-card">
                 <div className="featured-copy">
                   <div className="eyebrow">
-                    FEATURED EXPERIMENT
+                    FEATURED EXPERIMENTS
                   </div>
 
                   <h3>Projectile Motion</h3>
@@ -427,6 +430,23 @@ function App() {
                     onClick={() => openPage('Projectile Motion')}
                   >
                     <Play size={15} fill="currentColor" />
+                    Launch experiment
+                  </button>
+
+                  <h3 className="incline-featured-title">
+                    Inclined Plane Motion
+                  </h3>
+
+                  <p>
+                    Investigate forces, friction and acceleration
+                    on an inclined surface.
+                  </p>
+
+                  <button
+                    className="secondary-button"
+                    onClick={() => openPage('Inclined Plane Motion')}
+                  >
+                    <Play size={15} />
                     Launch experiment
                   </button>
                 </div>
