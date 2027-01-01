@@ -8,6 +8,7 @@ import {
   Gauge,
   Move3D,
 } from 'lucide-react'
+
 import InclinedPlaneScene from './InclinedPlaneScene'
 
 export default function InclinedPlaneSimulation() {
@@ -27,8 +28,7 @@ export default function InclinedPlaneSimulation() {
   const normalForce = mass * gravity * Math.cos(radians)
   const frictionForce = friction * normalForce
 
-  // Simplified static-friction threshold:
-  // The block remains at rest when tan(angle) <= friction.
+  // Static-friction threshold.
   const canSlide = Math.tan(radians) > friction
 
   const acceleration = canSlide
@@ -41,11 +41,10 @@ export default function InclinedPlaneSimulation() {
 
   const displacement = Math.min(
     rampLength,
-    0.5 * acceleration * elapsedTime * elapsedTime
+    0.5 * acceleration * elapsedTime * elapsedTime,
   )
 
   const velocity = acceleration * elapsedTime
- 
 
   const actualDisplacement = running || progress > 0
     ? progress * rampLength
@@ -70,7 +69,11 @@ export default function InclinedPlaneSimulation() {
     const animate = (timestamp: number) => {
       if (!previousTime) previousTime = timestamp
 
-      const delta = Math.min((timestamp - previousTime) / 1000, 0.05)
+      const delta = Math.min(
+        (timestamp - previousTime) / 1000,
+        0.05,
+      )
+
       previousTime = timestamp
 
       setElapsedTime((previous) => {
@@ -114,12 +117,16 @@ export default function InclinedPlaneSimulation() {
 
   return (
     <div className="incline-lab">
+
+      {/* Experiment heading */}
       <div className="incline-heading">
         <div>
           <div className="incline-eyebrow">
             CLASSICAL MECHANICS / EXPERIMENT 002
           </div>
+
           <h1>Inclined Plane Motion</h1>
+
           <p>
             Investigate motion, friction and force components
             on an inclined surface.
@@ -133,21 +140,31 @@ export default function InclinedPlaneSimulation() {
       </div>
 
       <div className="incline-layout">
+
         <main className="incline-main">
+
+          {/* 3D environment and experiment controls */}
           <section className="incline-panel">
+
             <div className="incline-panel-heading">
               <div>
                 <h2>3D Experimental Environment</h2>
-                <p>Interactive inclined plane model</p>
+                <p>Interactive inclined plane with live force vectors</p>
               </div>
+
               <Move3D size={20} />
             </div>
 
+            {/* Dynamic 3D Free-Body Diagram */}
             <InclinedPlaneScene
               angle={angle}
               progress={progress}
+              mass={mass}
+              gravity={gravity}
+              friction={friction}
             />
 
+            {/* Experiment playback controls */}
             <div className="incline-playback">
               <button
                 className="incline-primary-button"
@@ -170,10 +187,15 @@ export default function InclinedPlaneSimulation() {
             <div className="incline-progress">
               <div>
                 <span>Ramp displacement</span>
-                <strong>{format(actualDisplacement)} m / {rampLength} m</strong>
+                <strong>
+                  {format(actualDisplacement)} m / {rampLength} m
+                </strong>
               </div>
+
               <div className="incline-progress-track">
-                <div style={{ width: `${progress * 100}%` }} />
+                <div
+                  style={{ width: `${progress * 100}%` }}
+                />
               </div>
             </div>
 
@@ -183,32 +205,49 @@ export default function InclinedPlaneSimulation() {
                 friction is sufficient to prevent sliding.
               </div>
             )}
+
           </section>
 
+          {/* Live results */}
           <section className="incline-results">
+
             <div className="incline-result-card">
               <span>Acceleration</span>
-              <strong>{format(acceleration)} <small>m/s²</small></strong>
+              <strong>
+                {format(acceleration)} <small>m/s²</small>
+              </strong>
             </div>
 
             <div className="incline-result-card">
               <span>Velocity</span>
-              <strong>{format(actualSpeed)} <small>m/s</small></strong>
+              <strong>
+                {format(actualSpeed)} <small>m/s</small>
+              </strong>
             </div>
 
             <div className="incline-result-card">
               <span>Normal force</span>
-              <strong>{format(normalForce)} <small>N</small></strong>
+              <strong>
+                {format(normalForce)} <small>N</small>
+              </strong>
             </div>
 
             <div className="incline-result-card">
               <span>Friction force</span>
-              <strong>{format(frictionForce)} <small>N</small></strong>
+              <strong>
+                {format(frictionForce)} <small>N</small>
+              </strong>
             </div>
+
           </section>
 
+          {/* Scientific equations */}
           <section className="incline-panel incline-equations">
-            <h2><Activity size={18} /> Scientific Analysis</h2>
+
+            <h2>
+              <Activity size={18} />
+              Scientific Analysis
+            </h2>
 
             <div className="incline-equation">
               <span>Acceleration along the plane</span>
@@ -232,23 +271,31 @@ export default function InclinedPlaneSimulation() {
               <span>Time to reach bottom</span>
               <strong>t = √(2L/a)</strong>
               <p>
-                {canSlide ? `${format(finalTime)} seconds` : 'No sliding'}
+                {canSlide
+                  ? `${format(finalTime)} seconds`
+                  : 'No sliding'}
               </p>
             </div>
+
           </section>
+
         </main>
 
+        {/* Experiment parameter controls */}
         <aside className="incline-parameter-panel">
+
           <div className="incline-parameter-heading">
             <Gauge size={19} />
             <h2>Experiment Parameters</h2>
           </div>
 
+          {/* Inclination angle */}
           <div className="incline-control">
             <label>
               <span>Inclination angle (θ)</span>
               <strong>{angle}°</strong>
             </label>
+
             <input
               type="range"
               min="5"
@@ -259,16 +306,20 @@ export default function InclinedPlaneSimulation() {
                 setAngle(Number(e.target.value))
               }}
             />
+
             <div className="incline-range-labels">
-              <span>5°</span><span>60°</span>
+              <span>5°</span>
+              <span>60°</span>
             </div>
           </div>
 
+          {/* Block mass */}
           <div className="incline-control">
             <label>
               <span>Block mass (m)</span>
               <strong>{mass} kg</strong>
             </label>
+
             <input
               type="range"
               min="1"
@@ -280,16 +331,20 @@ export default function InclinedPlaneSimulation() {
                 setMass(Number(e.target.value))
               }}
             />
+
             <div className="incline-range-labels">
-              <span>1 kg</span><span>50 kg</span>
+              <span>1 kg</span>
+              <span>50 kg</span>
             </div>
           </div>
 
+          {/* Friction coefficient */}
           <div className="incline-control">
             <label>
               <span>Friction coefficient (μ)</span>
               <strong>{friction.toFixed(2)}</strong>
             </label>
+
             <input
               type="range"
               min="0"
@@ -301,16 +356,20 @@ export default function InclinedPlaneSimulation() {
                 setFriction(Number(e.target.value))
               }}
             />
+
             <div className="incline-range-labels">
-              <span>0</span><span>0.8</span>
+              <span>0</span>
+              <span>0.8</span>
             </div>
           </div>
 
+          {/* Gravitational acceleration */}
           <div className="incline-control">
             <label>
               <span>Gravitational acceleration (g)</span>
               <strong>{gravity.toFixed(2)} m/s²</strong>
             </label>
+
             <input
               type="range"
               min="1"
@@ -322,31 +381,41 @@ export default function InclinedPlaneSimulation() {
                 setGravity(Number(e.target.value))
               }}
             />
+
             <div className="incline-range-labels">
-              <span>1 m/s²</span><span>25 m/s²</span>
+              <span>1 m/s²</span>
+              <span>25 m/s²</span>
             </div>
           </div>
 
+          {/* Live telemetry */}
           <div className="incline-live-data">
             <h3>Live Telemetry</h3>
+
             <div>
               <span>Elapsed time</span>
               <strong>{format(elapsedTime)} s</strong>
             </div>
+
             <div>
               <span>Displacement</span>
               <strong>{format(displacement)} m</strong>
             </div>
+
             <div>
               <span>Velocity</span>
               <strong>{format(velocity)} m/s</strong>
             </div>
+
             <div>
               <span>Gravity component</span>
-              <strong>{format(mass * gravityAlongSlope)} N</strong>
+              <strong>
+                {format(mass * gravityAlongSlope)} N
+              </strong>
             </div>
           </div>
 
+          {/* Model assumptions */}
           <div className="incline-assumption">
             <strong>Model assumptions</strong>
             <p>
@@ -356,7 +425,9 @@ export default function InclinedPlaneSimulation() {
               once sliding begins, as the kinetic coefficient.
             </p>
           </div>
+
         </aside>
+
       </div>
     </div>
   )

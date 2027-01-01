@@ -3295,3 +3295,90 @@ body {
     font-size: 19px;
   }
 }
+/* Inclined Plane - Free Body Diagram */
+
+.incline-force-panel {
+  background: #0a120e;
+  border: 1px solid rgba(65, 255, 155, 0.15);
+  border-radius: 14px;
+  padding: 22px;
+  margin-top: 20px;
+}
+
+.incline-force-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.incline-force-heading h3 {
+  color: #e5fff1;
+  font-size: 17px;
+  margin: 0 0 5px;
+}
+
+.incline-force-heading p {
+  color: #849b8e;
+  font-size: 12px;
+  margin: 0;
+}
+
+.incline-force-heading span {
+  color: #00ff9d;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border: 1px solid rgba(0, 255, 157, 0.25);
+  padding: 6px 9px;
+  border-radius: 20px;
+}
+
+.incline-force-visual {
+  width: 100%;
+  margin: 18px 0;
+  background: #07100b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.incline-force-visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.incline-force-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.incline-force-values > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #0e1b14;
+  border: 1px solid rgba(65, 255, 155, 0.1);
+  border-radius: 9px;
+  padding: 13px;
+}
+
+.incline-force-values span {
+  color: #849b8e;
+  font-size: 12px;
+}
+
+.incline-force-values strong {
+  color: #00ff9d;
+  font-size: 17px;
+}
+
+@media (max-width: 500px) {
+  .incline-force-panel {
+    padding: 14px;
+  }
+
+  .incline-force-values {
+    grid-template-columns: 1fr;
+  }
+}
